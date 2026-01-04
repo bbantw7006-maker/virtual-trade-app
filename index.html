@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>모의투자</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#020617;color:#fff}
+.wrap{max-width:420px;margin:auto;padding:14px}
+.card{border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:12px}
+input,button{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:none;font-size:16px}
+input{background:#020617;border:1px solid #334155;color:#fff}
+button{background:#22c55e;color:#000;font-weight:bold}
+.sell{background:#ef4444;color:#fff}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card" id="login">
+<h3>닉네임 입장</h3>
+<input id="name" placeholder="닉네임">
+<button onclick="login()">입장</button>
+</div>
+
+<div id="app" class="hide">
+<div class="card">
+<b id="user"></b>
+<p>현금: <span id="cash"></span>원</p>
+<p>보유수량: <span id="asset"></span></p>
+</div>
+
+<div class="card">
+<p>TEST COIN</p>
+<h2 id="price"></h2>
+<input id="qty" type="number" placeholder="수량">
+<button onclick="buy()">매수</button>
+<button class="sell" onclick="sell()">매도</button>
+</div>
+</div>
+</div>
+
+<script>
+let price=50000,me=null;
+function users(){return JSON.parse(localStorage.getItem('u')||'{}')}
+function save(u){localStorage.setItem('u',JSON.stringify(u))}
+function login(){
+ const n=name.value.trim(); if(!n)return;
+ const u=users(); if(!u[n])u[n]={c:1000000,a:0};
+ save(u); me=n;
+ loginBox(); update();
+}
+function loginBox(){
+ login.classList.add('hide');
+ app.classList.remove('hide');
+ user.innerText=me;
+}
+function buy(){
+ const q=+qty.value,u=users();
+ if(q*price>u[me].c)return alert('잔액부족');
+ u[me].c-=q*price; u[me].a+=q; save(u); update();
+}
+function sell(){
+ const q=+qty.value,u=users();
+ if(q>u[me].a)return alert('수량부족');
+ u[me].c+=q*price; u[me].a-=q; save(u); update();
+}
+function update(){
+ const u=users();
+ cash.innerText=u[me].c.toLocaleString();
+ asset.innerText=u[me].a;
+ price+=Math.floor((Math.random()-0.5)*2000);
+ if(price<1000)price=1000;
+ document.getElementById('price').innerText=price.toLocaleString();
+}
+</script>
+</body>
+</html>
